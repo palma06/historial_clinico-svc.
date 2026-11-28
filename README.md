@@ -113,7 +113,11 @@ Las ramas temporales deben nombrarse en minúsculas y con palabras separadas por
 
 ### Reflexión Individual
 
-Durante el desarrollo de esta evaluación comprendí en la practica lo importante de adoptar una metodología formal como GitFlow en lugar de recurrir al clásico push directo a una rama compartida. Separar el código estable en main y la integración continua en develop cambia por completo la forma de trabajar, ya que obliga a pensar cada cambio como una unidad aislada mediante ramas feature/ y mantener main como un reflejo intacto de producción. 
+El desarrollo de esta evaluación me permitió comprender la importancia de la observabilidad, el monitoreo y la seguridad dentro de un entorno DevOps. A través de la extensión del pipeline trabajado en la evaluación anterior, pude profundizar en el uso de métricas, registros de eventos y mecanismos de validación del cumplimiento normativo.
+
+Uno de los principales aprendizajes fue entender que un pipeline no solo debe automatizar la construcción y el despliegue de una aplicación, sino también facilitar la detección de errores, evaluar el rendimiento del sistema y contribuir a su correcto funcionamiento.
+
+Finalmente, esta experiencia me permitió fortalecer mis competencias técnicas, mi capacidad para resolver problemas y mi comprensión del ciclo de vida del software, reconociendo la importancia de implementar buenas prácticas DevOps para desarrollar soluciones más confiables, seguras y mantenibles.
 
 ### Declaración IA
 
