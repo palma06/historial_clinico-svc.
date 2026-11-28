@@ -7,6 +7,8 @@ spring:
     username: sa
     password: ""
   jpa:
+    properties:
+      hibernate.xml_mapping_enabled: false
     hibernate:
       ddl-auto: create-drop
     show-sql: true
