@@ -88,3 +88,9 @@ Consulta los [resultados de la verificación local](evidencia-local.md).
 - [Primera ejecución de EV3](https://github.com/palma06/historial_clinico-svc./actions/runs/46115863373), commit `67ae6a7`. Pruebas, construcción de la imagen y despliegue en Kind aprobados. El artefacto `ev3-evidencia-kind` registró 53 s, cobertura de líneas de 100 %, disponibilidad, tráfico, errores 5xx, CPU, memoria y logs consultados en el clúster.
 - [Demostración con credencial ficticia](https://github.com/palma06/historial_clinico-svc./actions/runs/46115863204), commit `454cf68`. La auditoría identificó `credencial-demo.txt` y terminó con código 1. GitHub marcó los dos despliegues como `Skipped`.
 - [Informe inicial de Trivy](https://github.com/palma06/historial_clinico-svc./actions/runs/46115863373/job/140889908119). El control bloqueó siete CVE críticas de Spring MVC y Tomcat en la imagen. La actualización de dependencias conserva este control y requiere un escaneo nuevo de la imagen.
+
+## Evidencia complementaria de Kubernetes remoto
+
+El 28 de noviembre de 2026 se ejecutó el script `k8s/deploy.sh` manualmente en Killercoda (Kubernetes v1.37.1, dos nodos), desde el commit `874b605` de `develop`. El microservicio corrió en `controlplane` y la pila de observabilidad en `node01`. El registro conserva el resultado de los seis rollouts y la referencia de la imagen cargada. [Salida del laboratorio](evidencias/killercoda.txt)
+
+La ejecución automatizada de referencia es el [workflow EV3 del PR #7](https://github.com/palma06/historial_clinico-svc./actions/runs/46117510356), con Kind y el artefacto `ev3-evidencia-kind`. La cobertura de 100 % informada en el laboratorio se obtuvo de las pruebas de esa revisión de código en Actions.

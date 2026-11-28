@@ -145,3 +145,14 @@ https://github.com/palma06/historial_clinico-svc./actions/runs/42339042159/job/1
 ## EV3 · Observabilidad y cumplimiento
 
 Consulta la [guía de operación, verificación y entrega de EV3](docs/EV3.md).
+
+### Evidencias EV3
+
+| Evidencia | Resultado comprobado |
+|---|---|
+| [CI/CD de EV2 en el PR #7](https://github.com/palma06/historial_clinico-svc./actions/runs/46117510275) | Pruebas, construcción de imagen, Snyk y simulación con Docker Compose aprobados. |
+| [EV3 en GitHub Actions](https://github.com/palma06/historial_clinico-svc./actions/runs/46117510356) | Auditoría, Trivy y despliegue automático en Kind aprobados. El artefacto `ev3-evidencia-kind` contiene las consultas de telemetría. |
+| [Despliegue en Killercoda](docs/evidencias/killercoda.txt) | El script versionado se ejecutó manualmente en un clúster remoto de dos nodos. Los seis pods quedaron listos y el despliegue registró 112 s. |
+| [Ejecución de bloqueo](https://github.com/palma06/historial_clinico-svc./actions/runs/46115863204) | La auditoría rechazó la credencial ficticia y GitHub Actions omitió los dos despliegues. |
+
+El trabajo quedó integrado en `develop` a través del [PR #7](https://github.com/palma06/historial_clinico-svc./pull/7). La verificación de SonarQube y el despliegue automatizado en un servicio de Kubernetes administrado siguen pendientes.

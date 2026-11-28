@@ -1,0 +1,113 @@
+EV3 Historial Clínico - evidencia del laboratorio remoto Killercoda
+28 de noviembre de 2026
+Kubernetes v1.37.1. Los dos nodos reportaron Ready antes del despliegue.
+El script versionado se ejecutó manualmente en Killercoda, en el commit de develop 874b605.
+La cobertura corresponde a las pruebas de GitHub Actions del mismo árbol de código.
+El despliegue automatizado en Kind se verificó por separado en Actions (run 46117510356).
+
+Salida de la terminal del laboratorio:
+
+root@controlplane:~$ (
+  set -euo pipefail
+  cd ev3-lab
+
+  # Verifica que el código coincide con el que obtuvo 100 % de cobertura.
+  git diff --exit-code 08bf136 HEAD --
+  command -v jq >/dev/null || { apt-get update && apt-get install -y jq; }
+
+  # Carga la imagen en el runtime de Kubernetes del nodo controlplane.
+  docker save historial-clinico-svc:ev3-lab | ctr -n k8s.io images import -
+
+  # Programa solo el microservicio en el nodo que tiene la imagen local.
+  cp k8s/app.yaml /tmp/ev3-app-original.yaml
+  trap 'cp /tmp/ev3-app-original.yaml k8s/app.yaml' EXIT
+  sed -i '/^      automountServiceAccountToken:/i\      nodeSelector:\n        kubernetes.io/hostname: controlplane' k8s/app.yaml
+
+  export GITHUB_SHA="$(git rev-parse HEAD)"
+  export GITHUB_RUN_ID=killercoda-manual
+  bash k8s/deploy.sh historial-clinico-svc:ev3-lab 100.00
+
+  kubectl -n ep3 get pods -o wide
+  cat evidence/deployment.txt
+)
+WARN[0000] DEPRECATION: The `bin_dir` property of `[plugins."io.containerd.cri.v1.runtime".cni`] is deprecated since containerd v2.1 and will be removed in containerd v2.3. Use `bin_dirs` in the same section instead.
+docker.io/library/historial clinico svc:        saved
+application/vnd.oci.image.manifest.v1+json sha256:1c26a292ebdf04e9a0c57a946783c74ff9a1bf400c361d0b7e7babad31e19d9c
+Importing       elapsed: 16.2s  total:   0.0 B  (0.0 B/s)
+namespace/ep3 created
+serviceaccount/prometheus created
+clusterrole.rbac.authorization.k8s.io/ep3-prometheus created
+clusterrolebinding.rbac.authorization.k8s.io/ep3-prometheus created
+serviceaccount/alloy created
+role.rbac.authorization.k8s.io/alloy created
+rolebinding.rbac.authorization.k8s.io/alloy created
+configmap/prometheus-config created
+configmap/loki-config created
+configmap/alloy-config created
+configmap/grafana-sources created
+configmap/grafana-provision created
+configmap/grafana-dashboards created
+secret/grafana-admin created
+deployment.apps/prometheus created
+service/prometheus created
+deployment.apps/pushgateway created
+service/pushgateway created
+deployment.apps/loki created
+service/loki created
+deployment.apps/alloy created
+service/alloy created
+deployment.apps/grafana created
+service/grafana created
+deployment.apps/prometheus patched
+deployment.apps/loki patched
+deployment.apps/alloy patched
+deployment.apps/grafana patched
+deployment.apps/historial-clinico created
+service/historial-clinico created
+deployment.apps/historial-clinico annotated
+Waiting for deployment spec update to be observed...
+Waiting for deployment "historial-clinico" rollout to finish: 0 of 1 updated replicas are available...
+deployment "historial-clinico" successfully rolled out
+deployment "pushgateway" successfully rolled out
+Waiting for deployment "prometheus" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "prometheus" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "prometheus" rollout to finish: 0 of 1 updated replicas are available...
+deployment "prometheus" successfully rolled out
+Waiting for deployment "loki" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "loki" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "loki" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "loki" rollout to finish: 0 of 1 updated replicas are available...
+deployment "loki" successfully rolled out
+Waiting for deployment "alloy" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "alloy" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "alloy" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "alloy" rollout to finish: 0 of 1 updated replicas are available...
+deployment "alloy" successfully rolled out
+Waiting for deployment "grafana" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "grafana" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "grafana" rollout to finish: 0 out of 1 new replicas have been updated...
+Waiting for deployment "grafana" rollout to finish: 0 of 1 updated replicas are available...
+deployment "grafana" successfully rolled out
+curl: (7) Failed to connect to localhost port 18080 after 0 ms: Couldn't connect to server
+curl: (22) The requested URL returned error: 503
+curl: (22) The requested URL returned error: 503
+curl: (22) The requested URL returned error: 503
+curl: (22) The requested URL returned error: 503
+curl: (22) The requested URL returned error: 503
+curl: (22) The requested URL returned error: 503
+curl: (22) The requested URL returned error: 503
+curl: (22) The requested URL returned error: 503
+true
+NAME                                 READY   STATUS    RESTARTS   AGE    IP              NODE           NOMINATED NODE   READINESS GATES
+alloy-86d765d994-ggfbz               1/1     Running   0          50s    192.168.1.59    node01         <none>           <none>
+grafana-68f4b799d6-r7nms             1/1     Running   0          30s    192.168.1.225   node01         <none>           <none>
+historial-clinico-8586b95f5b-d6flm   1/1     Running   0          2m     192.168.0.173   controlplane   <none>           <none>
+loki-75f7449f64-r5ntl                1/1     Running   0          94s    192.168.1.220   node01         <none>           <none>
+prometheus-5659c7f48d-d95xh          1/1     Running   0          101s   192.168.1.93    node01         <none>           <none>
+pushgateway-7c466fdc97-qzcw8         1/1     Running   0          2m1s   192.168.1.103   node01         <none>           <none>
+commit=874b605f16055bb6c303de1bb2c799bed5538353
+image=historial-clinico-svc:ev3-lab
+run=killercoda-manual
+coverage_percent=100.00
+deploy_seconds=112
+runtime_image_id=sha256:21a1c8667a549e3533b112a5240bd3b179923fa40fa251f8d06cd297942bccb2
