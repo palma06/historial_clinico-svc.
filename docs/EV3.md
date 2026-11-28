@@ -80,3 +80,5 @@ Desde la rama EV3, crea una rama `demo/ev3-secreto` y agrega a un archivo de pru
 - Completar con autoría de los integrantes: por cada señal, indicar qué observaron, qué decisión tomaron y qué acción validaron. Añadir su justificación de herramientas, sus conclusiones y una reflexión individual por integrante.
 - Declaración de apoyo utilizado: OpenAI Codex asistió en la implementación del código, configuración y documentación operativa de la EV3. Los integrantes deben revisar el material y completar la declaración según la [guía de Duoc UC](https://bibliotecas.duoc.cl/ia).
 - Tras verificar evidencias y completar los apartados de los integrantes, crear la etiqueta `ep3-entrega` en el commit final. Verificar el acceso al enlace en incógnito y entregar ese enlace por AVA y correo docente.
+
+Consulta los [resultados de la verificación local](evidencia-local.md).
