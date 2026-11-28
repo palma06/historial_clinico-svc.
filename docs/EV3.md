@@ -82,3 +82,9 @@ Desde la rama EV3, crea una rama `demo/ev3-secreto` y agrega a un archivo de pru
 - Tras verificar evidencias y completar los apartados de los integrantes, crear la etiqueta `ep3-entrega` en el commit final. Verificar el acceso al enlace en incógnito y entregar ese enlace por AVA y correo docente.
 
 Consulta los [resultados de la verificación local](evidencia-local.md).
+
+## Evidencia de GitHub Actions
+
+- [Primera ejecución de EV3](https://github.com/palma06/historial_clinico-svc./actions/runs/46115863373), commit `67ae6a7`. Pruebas, construcción de la imagen y despliegue en Kind aprobados. El artefacto `ev3-evidencia-kind` registró 53 s, cobertura de líneas de 100 %, disponibilidad, tráfico, errores 5xx, CPU, memoria y logs consultados en el clúster.
+- [Demostración con credencial ficticia](https://github.com/palma06/historial_clinico-svc./actions/runs/46115863204), commit `454cf68`. La auditoría identificó `credencial-demo.txt` y terminó con código 1. GitHub marcó los dos despliegues como `Skipped`.
+- [Informe inicial de Trivy](https://github.com/palma06/historial_clinico-svc./actions/runs/46115863373/job/140889908119). El control bloqueó siete CVE críticas de Spring MVC y Tomcat en la imagen. La actualización de dependencias conserva este control y requiere un escaneo nuevo de la imagen.

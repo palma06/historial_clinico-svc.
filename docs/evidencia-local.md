@@ -14,3 +14,9 @@ Resultados de la ejecución del 28 de noviembre de 2026 con Java 21 y Maven 3.9.
 | Configuración | Actionlint validó el workflow. También se leyeron los manifiestos YAML y el JSON de Grafana. |
 
 El resultado de Trivy sobre la imagen real, el estado `Skipped` del despliegue, las consultas en Kind y las capturas de Grafana se recopilan en Actions tras publicar las ramas. La [guía EV3](EV3.md) describe la activación de Kubernetes en nube y SonarQube, sus comprobaciones y la evidencia que debe quedar en GitHub.
+
+## Verificación de la actualización de dependencias
+
+- Spring Boot 4.0.10 incorpora Spring Framework 7.0.11 y Tomcat 11.0.27. Se actualizaron springdoc y las dependencias de pruebas para conservar la API, OpenAPI, la consola H2 de desarrollo y los escenarios de la EV2.
+- `mvn -B clean verify` aprobó las 20 pruebas y el gate de cobertura de líneas. La prueba local del JAR verificó la API, OpenAPI, H2, el endpoint de disponibilidad y el contador HTTP de Prometheus.
+- Trivy 0.70.0 analizó el JAR actualizado y la política local aprobó sin CVE críticas. La verificación de la imagen completa se repite en GitHub Actions con la actualización publicada.
