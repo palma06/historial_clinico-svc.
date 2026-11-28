@@ -133,9 +133,11 @@ flowchart LR
 Se utilizó OpenAI Codex para apoyo de consultas.
 
 ### Reflexion personal
-La EP2 me permitió entender cómo se conectan las pruebas automatizadas, la construcción de una imagen Docker y el despliegue de un microservicio dentro de un pipeline. En GitHub Actions, Docker Compose levantó la imagen generada para la ejecución y comprobó que la API respondiera antes de apagar el entorno. Los registros y artefactos dejaron evidencia de qué versión se probó y qué ocurrió durante el despliegue.
+El desarrollo de esta evaluación me permitió comprender la importancia de la observabilidad, el monitoreo y la seguridad dentro de un entorno DevOps. A través de la extensión del pipeline trabajado en la evaluación anterior, pude profundizar en el uso de métricas, registros de eventos y mecanismos de validación del cumplimiento normativo.
 
-También entendí que un servicio puede responder correctamente y aun así tener vulnerabilidades en sus dependencias. En este caso, la simulación pasó y Snyk detectó hallazgos que mantienen bloqueada la promoción desde main. Esa diferencia me ayudó a ver el valor de automatizar ambas comprobaciones: cada una responde a una pregunta distinta antes de publicar un cambio.
+Uno de los principales aprendizajes fue entender que un pipeline no solo debe automatizar la construcción y el despliegue de una aplicación, sino también facilitar la detección de errores, evaluar el rendimiento del sistema y contribuir a su correcto funcionamiento.
+
+Finalmente, esta experiencia me permitió fortalecer mis competencias técnicas, mi capacidad para resolver problemas y mi comprensión del ciclo de vida del software, reconociendo la importancia de implementar buenas prácticas DevOps para desarrollar soluciones más confiables, seguras y mantenibles.
 
 ### Ver evidencia del despliegue simulado
 
