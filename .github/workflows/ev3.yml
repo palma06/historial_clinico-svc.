@@ -1,0 +1,215 @@
+name: EV3 Observabilidad y cumplimiento
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [feature/ev3-observabilidad, develop, main, 'demo/ev3-*']
+  workflow_dispatch:
+    inputs:
+      deploy_cloud:
+        description: Ejecutar el despliegue a Kubernetes en nube
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: EV3 Auditoría de secretos
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 audit/policy.py
+
+  build:
+    name: EV3 Calidad y artefacto
+    needs: audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      coverage: ${{ steps.coverage.outputs.value }}
+    env:
+      APP_IMAGE: historial-clinico-svc:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn -B verify
+      - id: coverage
+        run: echo "value=$(python3 audit/coverage.py target/site/jacoco/jacoco.xml)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ev3-pruebas
+          path: |
+            target/surefire-reports/
+            target/site/jacoco/
+      - name: Empaquetar imagen
+        run: |
+          docker build --label "org.opencontainers.image.revision=$GITHUB_SHA" -t "$APP_IMAGE" .
+          docker save -o imagen.tar "$APP_IMAGE"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ev3-imagen
+          path: imagen.tar
+          retention-days: 3
+
+  integration:
+    name: EV3 Kubernetes y telemetría
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      APP_IMAGE: historial-clinico-svc:${{ github.sha }}
+      COVERAGE: ${{ needs.build.outputs.coverage }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ev3-imagen
+      - uses: helm/kind-action@v1.12.0
+        with:
+          cluster_name: ev3
+      - name: Desplegar y verificar señales de Kubernetes
+        run: |
+          docker load -i imagen.tar
+          kind load docker-image "$APP_IMAGE" --name ev3
+          bash k8s/deploy.sh "$APP_IMAGE" "$COVERAGE"
+      - name: Diagnóstico
+        if: failure()
+        run: |
+          mkdir -p evidence
+          kubectl -n ep3 get pods -o wide > evidence/pods.txt || true
+          kubectl -n ep3 get events > evidence/events.txt || true
+          for app in historial-clinico prometheus alloy loki grafana pushgateway; do
+            kubectl -n ep3 logs "deployment/$app" > "evidence/$app.log" 2>&1 || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ev3-evidencia-kind
+          path: evidence/
+
+  security:
+    name: EV3 CVE críticas
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ev3-imagen
+      - uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          input: imagen.tar
+          scanners: vuln
+          format: json
+          output: trivy.json
+          exit-code: '0'
+      - run: python3 audit/policy.py trivy.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ev3-trivy
+          path: trivy.json
+
+  quality:
+    name: EV3 SonarQube
+    needs: audit
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.EV3_CLOUD_ENABLED == 'true') || (github.event_name == 'workflow_dispatch' && inputs.deploy_cloud && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
+      SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
+      SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: snyk/actions/setup@master
+      - name: Controles Snyk y Quality Gate
+        run: |
+          : "${SONAR_TOKEN:?Falta SONAR_TOKEN}" "${SONAR_HOST_URL:?Falta SONAR_HOST_URL}" "${SONAR_PROJECT_KEY:?Falta SONAR_PROJECT_KEY}" "${SNYK_TOKEN:?Falta SNYK_TOKEN}"
+          snyk code test --severity-threshold=high
+          snyk test --file=pom.xml --severity-threshold=high
+          args=()
+          if [[ -n "$SONAR_ORGANIZATION" ]]; then
+            args+=("-Dsonar.organization=$SONAR_ORGANIZATION")
+          fi
+          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar \
+            "-Dsonar.projectKey=$SONAR_PROJECT_KEY" "${args[@]}" \
+            -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
+
+  cloud:
+    name: EV3 Despliegue Kubernetes nube
+    needs: [build, integration, security, quality]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment: ev3-produccion
+    concurrency:
+      group: ev3-produccion
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    env:
+      APP_IMAGE: historial-clinico-svc:${{ github.sha }}
+      COVERAGE: ${{ needs.build.outputs.coverage }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ev3-imagen
+      - name: Publicar imagen evaluada
+        id: publish
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker load -i imagen.tar
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/historial-clinico-svc:$GITHUB_SHA"
+          docker tag "$APP_IMAGE" "$image"
+          docker push "$image"
+          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
+          echo "image=$digest" >> "$GITHUB_OUTPUT"
+      - name: Desplegar en el clúster de nube
+        env:
+          KUBECONFIG_B64: ${{ secrets.EV3_KUBECONFIG_B64 }}
+          RELEASE_IMAGE: ${{ steps.publish.outputs.image }}
+        run: |
+          : "${KUBECONFIG_B64:?Configura EV3_KUBECONFIG_B64 en ev3-produccion}"
+          export KUBECONFIG="$RUNNER_TEMP/ev3-kubeconfig"
+          umask 077
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          printf '%s' "$KUBECONFIG_B64" | base64 --decode > "$KUBECONFIG"
+          bash k8s/deploy.sh "$RELEASE_IMAGE" "$COVERAGE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ev3-evidencia-nube
+          path: evidence/

@@ -141,3 +141,7 @@ También entendí que un servicio puede responder correctamente y aun así tener
 
 https://github.com/palma06/historial_clinico-svc./actions/runs/42339042159/job/128302736990
 
+
+## EV3 · Observabilidad y cumplimiento
+
+Consulta la [guía de operación, verificación y entrega de EV3](docs/EV3.md).
