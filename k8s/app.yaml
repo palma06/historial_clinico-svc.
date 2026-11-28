@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: historial-clinico
+spec:
+  replicas: 1
+  # EP2 usa una base H2 en memoria independiente por proceso.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: historial-clinico
+  template:
+    metadata:
+      labels:
+        app: historial-clinico
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: app
+          image: APP_IMAGE_REPLACE
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          ports:
+            - {name: http, containerPort: 8080}
+            - {name: metrics, containerPort: 8081}
+          env:
+            - {name: MANAGEMENT_SERVER_PORT, value: "8081"}
+            - {name: SPRING_H2_CONSOLE_ENABLED, value: "false"}
+            - {name: SPRING_JPA_SHOW_SQL, value: "false"}
+          startupProbe:
+            httpGet: {path: /actuator/health/liveness, port: metrics}
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: {path: /actuator/health/liveness, port: metrics}
+          readinessProbe:
+            httpGet: {path: /actuator/health/readiness, port: metrics}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: historial-clinico
+spec:
+  selector:
+    app: historial-clinico
+  ports:
+    - {name: http, port: 8080, targetPort: http}
+    - {name: metrics, port: 8081, targetPort: metrics}

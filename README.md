@@ -4,7 +4,7 @@ Microservicio correspondiente al **caso caso07 — MediCare** (Telemedicina) de 
 
 | | |
 |---|---|
-| Stack | Spring Boot 3.5 · Java 21 · Maven · Spring Data JPA · H2 · springdoc-openapi |
+| Stack | Spring Boot 4.0 · Java 21 · Maven · Spring Data JPA · H2 · springdoc-openapi |
 | Calidad | JaCoCo cobertura LINE 100% · Cucumber (BDD) alineado a endpoints REST |
 | Entrega | Docker / Docker Compose |
 
@@ -141,3 +141,7 @@ También entendí que un servicio puede responder correctamente y aun así tener
 
 https://github.com/palma06/historial_clinico-svc./actions/runs/42339042159/job/128302736990
 
+
+## EV3 · Observabilidad y cumplimiento
+
+Consulta la [guía de operación, verificación y entrega de EV3](docs/EV3.md).

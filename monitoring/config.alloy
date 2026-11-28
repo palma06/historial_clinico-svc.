@@ -1,0 +1,40 @@
+discovery.kubernetes "app" {
+  role = "pod"
+  namespaces {
+    names = ["ep3"]
+  }
+  selectors {
+    role = "pod"
+    label = "app=historial-clinico"
+  }
+}
+discovery.relabel "app" {
+  targets = discovery.kubernetes.app.targets
+
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_port_name"]
+    regex = "http"
+    action = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app"]
+    target_label = "app"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label = "pod"
+  }
+}
+loki.source.kubernetes "app" {
+  targets = discovery.relabel.app.output
+  forward_to = [loki.write.local.receiver]
+}
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
