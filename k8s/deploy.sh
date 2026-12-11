@@ -33,6 +33,7 @@ for component in prometheus loki alloy grafana; do
     "{\"spec\":{\"template\":{\"metadata\":{\"annotations\":{\"ep3/monitoring-config\":\"$revision\"}}}}}"
 done
 
+"${k[@]}" apply -f k8s/istio.yaml
 sed "s|APP_IMAGE_REPLACE|$image|" k8s/app.yaml | "${k[@]}" apply -f -
 "${k[@]}" annotate deployment historial-clinico \
   "ep3/commit=$GITHUB_SHA" "ep3/run=$GITHUB_RUN_ID" --overwrite
@@ -48,6 +49,8 @@ for component in historial-clinico pushgateway prometheus loki alloy grafana; do
   "${k[@]}" rollout status "deployment/$component" --timeout=240s
 done
 
+"${k[@]}" get pods -l app=historial-clinico -o json > evidence/mesh.json
+jq -e 'any(.items[] | (.status.containerStatuses[]?, .status.initContainerStatuses[]?); .name == "istio-proxy" and .ready)' evidence/mesh.json
 forward historial-clinico 18080 8080
 forward pushgateway 19091 9091
 forward prometheus 19090 9090
@@ -90,6 +93,7 @@ metric() {
   return 1
 }
 metric availability 'up{job="historial-clinico"} == 1'
+metric istio_requests 'sum(istio_requests_total{reporter="destination",destination_workload="historial-clinico"}) > 0'
 metric traffic 'sum(http_server_requests_seconds_count{uri="/api/expedientes"}) > 0'
 metric cpu 'container_cpu_usage_seconds_total{namespace="ep3",container="app"}'
 metric memory 'container_memory_working_set_bytes{namespace="ep3",container="app"}'

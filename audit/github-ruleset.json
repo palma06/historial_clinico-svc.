@@ -49,6 +49,9 @@
           },
           {
             "context": "EV3 Kubernetes y telemetría"
+          },
+          {
+            "context": "EV3 SonarQube"
           }
         ]
       }

@@ -31,7 +31,7 @@ jobs:
             target/site/jacoco/
 
   security:
-    name: Seguridad Snyk
+    name: Seguridad de dependencias y secretos
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -42,15 +42,32 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: snyk/actions/setup@master
-      - name: Analizar código y dependencias Maven
+      - name: Revisar dependencias y secretos sin credenciales
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,secret
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+      - name: Verificar disponibilidad de Snyk
+        id: credentials
         env:
           SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
         run: |
-          if [[ -z "$SNYK_TOKEN" ]]; then
-            echo '::error::Falta configurar el secreto SNYK_TOKEN para este evento.'
-            exit 1
+          if [[ -n "$SNYK_TOKEN" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Snyk sin configurar. Solo se ejecutó Trivy. La promoción de producción exige Snyk."
+            if [[ "$GITHUB_REF" == refs/heads/main ]]; then exit 1; fi
           fi
+      - uses: snyk/actions/setup@master
+        if: steps.credentials.outputs.enabled == 'true'
+      - name: Analizar código y dependencias Maven
+        if: steps.credentials.outputs.enabled == 'true'
+        env:
+          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+        run: |
           snyk code test --severity-threshold=high
           snyk test --file=pom.xml --severity-threshold=high
 
