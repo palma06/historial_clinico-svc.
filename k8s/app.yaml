@@ -12,7 +12,10 @@ spec:
       app: historial-clinico
   template:
     metadata:
+      annotations:
+        prometheus.istio.io/merge-metrics: "false"
       labels:
+        sidecar.istio.io/inject: "true"
         app: historial-clinico
     spec:
       automountServiceAccountToken: false
@@ -56,4 +59,5 @@ spec:
     app: historial-clinico
   ports:
     - {name: http, port: 8080, targetPort: http}
+    - {name: http-envoy, port: 15090, targetPort: 15090}
     - {name: metrics, port: 8081, targetPort: metrics}

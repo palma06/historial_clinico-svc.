@@ -1,0 +1,24 @@
+apiVersion: networking.istio.io/v1
+kind: DestinationRule
+metadata:
+  name: historial-clinico
+spec:
+  host: historial-clinico.ep3.svc.cluster.local
+  trafficPolicy:
+    connectionPool:
+      tcp:
+        maxConnections: 100
+      http:
+        http1MaxPendingRequests: 50
+---
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: historial-clinico
+spec:
+  selector:
+    matchLabels:
+      app: historial-clinico
+  metrics:
+    - providers:
+        - name: prometheus

@@ -1,5 +1,7 @@
 # Historial Clínico — Microservicio de riesgo historial-clinico
 
+**[Evaluación final — flujo, requisitos y verificación](docs/EFT.md)**
+
 Microservicio correspondiente al **caso caso07 — MediCare** (Telemedicina) de la Evaluación Parcial N°1.
 
 | | |
@@ -7,6 +9,14 @@ Microservicio correspondiente al **caso caso07 — MediCare** (Telemedicina) de 
 | Stack | Spring Boot 4.0 · Java 21 · Maven · Spring Data JPA · H2 · springdoc-openapi |
 | Calidad | JaCoCo cobertura LINE 100% · Cucumber (BDD) alineado a endpoints REST |
 | Entrega | Docker / Docker Compose |
+
+## Modelo de ramificación
+Modelo elegido: GitFlow
+Para este proyecto elegimos utilizar el modelo de ramificacion GitFlow, ya que permite separar el codigo estable del codigo que se encuentra en desarrollo.
+
+Utilizaremos la rama main para mantener el código estable del proyecto y la rama develop como rama de integración, donde se incorporarán las funcionalidades desarrolladas por los integrantes del equipo.
+
+Las nuevas funcionalidades serán desarrolladas mediante ramas feature/<nombre> y posteriormente integradas a develop mediante Pull Requests. En caso de detectar un error critico en la version estable, utilizaremos ramas hotfix/<nombre> para realizar la corrección y posteriormente integrarla a main.
 
 ## Responsabilidad (SRP)
 
@@ -132,7 +142,8 @@ flowchart LR
 
 Se utilizó OpenAI Codex para apoyo de consultas.
 
-### Reflexion personal
+### Reflexión Individual
+
 El desarrollo de esta evaluación me permitió comprender la importancia de la observabilidad, el monitoreo y la seguridad dentro de un entorno DevOps. A través de la extensión del pipeline trabajado en la evaluación anterior, pude profundizar en el uso de métricas, registros de eventos y mecanismos de validación del cumplimiento normativo.
 
 Uno de los principales aprendizajes fue entender que un pipeline no solo debe automatizar la construcción y el despliegue de una aplicación, sino también facilitar la detección de errores, evaluar el rendimiento del sistema y contribuir a su correcto funcionamiento.
@@ -158,3 +169,19 @@ Consulta la [guía de operación, verificación y entrega de EV3](docs/EV3.md).
 | [Ejecución de bloqueo](https://github.com/palma06/historial_clinico-svc./actions/runs/46115863204) | La auditoría rechazó la credencial ficticia y GitHub Actions omitió los dos despliegues. |
 
 El trabajo quedó integrado en `develop` a través del [PR #7](https://github.com/palma06/historial_clinico-svc./pull/7). La verificación de SonarQube y el despliegue automatizado en un servicio de Kubernetes administrado siguen pendientes.
+### Declaración IA
+
+Herramienta: Gemini (Google)
+Ámbitos y casos de uso asistido:
+- **Soporte de comandos en terminal:** asistencia en resolución de incidencias locales de git.
+- **Formato de documentación:** estructuración visual de tablas comparativas.
+
+### Trazabilidad del código y flujo git (IE2/IE5):
+
+| Hito | Rama destino | Mensaje Commit | Hito |
+|---|---|---|---|
+| `feature 1` | develop | feat(ui): agregar pie de pagina con version del servicio | `PR revisado y fusionado a develop` |
+| `feature 2` | develop | docs: agregar changelog del microservicio historial-clinico  | `PR revisado y fusionado a develop` |
+| `hotfix` | main | fix(ui): corregir título de la página principal | `PR revisado y fusionaod a main` |
+| `sync hotfix` | develop | merge branch ´main´ into develop | `merge en local para propagar parche a integracion` |
+| `cierre ep01` | main | release: integrar cambios de develop a main | `PR final con github actions en verde` |
