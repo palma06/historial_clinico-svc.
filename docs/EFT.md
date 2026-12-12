@@ -17,7 +17,11 @@ Se importaron manualmente desde CloudShell cuatro muestras de Prometheus del art
 | CoveragePercent | 100 % | 100 % de líneas incluidas |
 | DeploySeconds | 72 s | 1,2 min |
 | Available | 1 | Servicio activo en el instante medido |
-| MeshRequests | 1 | Sin valor visible en la primera revisión |
+| MeshRequests | 1 | 1 solicitud registrada por Istio |
+
+![Panel de AWS CloudWatch con cobertura del 100 %, despliegue de 1,2 minutos, servicio activo y una solicitud de Istio](evidencias/cloudwatch-eft.png)
+
+Los cuatro valores del panel coinciden con las muestras importadas. La disponibilidad corresponde al momento de la medición.
 
 Consulta de solo lectura para contrastar el contador de Istio con el valor de `istio_requests.json`:
 
