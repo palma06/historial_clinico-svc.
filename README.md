@@ -1,10 +1,12 @@
 # Historial Clínico — Microservicio de riesgo historial-clinico
 
+**[Evaluación final — flujo, requisitos y verificación](docs/EFT.md)**
+
 Microservicio correspondiente al **caso caso07 — MediCare** (Telemedicina) de la Evaluación Parcial N°1.
 
 | | |
 |---|---|
-| Stack | Spring Boot 3.3 · Java 21 · Maven · Spring Data JPA · H2 · springdoc-openapi |
+| Stack | Spring Boot 4.0 · Java 21 · Maven · Spring Data JPA · H2 · springdoc-openapi |
 | Calidad | JaCoCo cobertura LINE 100% · Cucumber (BDD) alineado a endpoints REST |
 | Entrega | Docker / Docker Compose |
 
@@ -110,6 +112,35 @@ Las ramas temporales deben nombrarse en minúsculas y con palabras separadas por
    mvn verify
 ```
 
+## EP2 · Integración y entrega continua
+
+```mermaid
+flowchart LR
+  PR["PR o push a develop/main"] --> T["JUnit, Cucumber y JaCoCo"]
+  PR --> S["Snyk Code y dependencias"]
+  T --> I["Construcción Docker"]
+  I --> P["Promoción desde main"]
+  I --> D["Compose temporal en PR"]
+  P --> D
+  S --> P
+  D --> H["Healthcheck y GET /api/expedientes"]
+```
+
+- **IE1 · Imagen.** El Dockerfile separa la compilación Maven del runtime Java 21. El contenedor ejecuta el JAR con UID/GID 10001. El pipeline registra el identificador y tamaño de la imagen.
+- **IE2 · Calidad.** `mvn -B verify` ejecuta las pruebas existentes y aplica la política JaCoCo de 100 % de cobertura de líneas configurada en el POM. Actions conserva los informes Surefire y JaCoCo.
+- **IE3 · Seguridad.** Dependabot revisa actualizaciones de Maven y Actions semanalmente. Habilitar también Dependabot alerts en *Settings → Advanced Security*. Snyk Code y Snyk Open Source bloquean el despliegue si detectan hallazgos de severidad alta o crítica, si el análisis falla o si falta su credencial.
+- **IE4 · Despliegue.** En un PR, Compose ejecuta una simulación temporal después de las pruebas y la construcción de la imagen. El resultado de Snyk se conserva como comprobación independiente. En `main`, el despliegue requiere además que Snyk apruebe la promoción. En ambos casos, otro job carga la imagen construida para el mismo SHA, verifica su etiqueta OCI y la arranca con Compose sin recompilar. El artefacto de despliegue incluye SHA, ID de la imagen, ejecución, registros y respuesta HTTP. El entorno simulado se apaga al finalizar.
+- **IE5 · Orquestación.** Compose publica solo en localhost y aplica reinicio, healthcheck HTTP, límite de 1 CPU y 512 MiB, descarte de capacidades y bloqueo de elevación de privilegios. El entorno simulado deshabilita la consola H2. La configuración mantiene una instancia. Cada réplica tendría datos H2 independientes. Para escalar con datos compartidos, el equipo debe definir una base externa y una estrategia de acceso.
+
+### Configuración de GitHub
+
+1. Activar Snyk Code en la organización Snyk y agregar `SNYK_TOKEN` en *Settings → Secrets and variables → Actions*. Si se validan PR de Dependabot, agregar el mismo nombre en los secretos de Dependabot. Los PR externos sin acceso al secreto necesitan validación desde una rama interna revisada.
+2. Integrar por PR conforme a GitFlow y exigir las comprobaciones de pruebas, seguridad e imagen al fusionar. El workflow declara solo permisos de lectura.
+3. Tras integrar a `main`, abrir *Actions → EP2 CI/CD* y revisar el resultado de los jobs y los artefactos de evidencia.
+
+### Declaración de uso de IA
+
+Se utilizó OpenAI Codex para apoyo de consultas.
 
 ### Reflexión Individual
 
@@ -119,10 +150,29 @@ Uno de los principales aprendizajes fue entender que un pipeline no solo debe au
 
 Finalmente, esta experiencia me permitió fortalecer mis competencias técnicas, mi capacidad para resolver problemas y mi comprensión del ciclo de vida del software, reconociendo la importancia de implementar buenas prácticas DevOps para desarrollar soluciones más confiables, seguras y mantenibles.
 
+### Ver evidencia del despliegue simulado
+
+https://github.com/palma06/historial_clinico-svc./actions/runs/42339042159/job/128302736990
+
+
+## EV3 · Observabilidad y cumplimiento
+
+Consulta la [guía de operación, verificación y entrega de EV3](docs/EV3.md).
+
+### Evidencias EV3
+
+| Evidencia | Resultado comprobado |
+|---|---|
+| [CI/CD de EV2 en el PR #7](https://github.com/palma06/historial_clinico-svc./actions/runs/46117510275) | Pruebas, construcción de imagen, Snyk y simulación con Docker Compose aprobados. |
+| [EV3 en GitHub Actions](https://github.com/palma06/historial_clinico-svc./actions/runs/46117510356) | Auditoría, Trivy y despliegue automático en Kind aprobados. El artefacto `ev3-evidencia-kind` contiene las consultas de telemetría. |
+| [Despliegue en Killercoda](docs/evidencias/killercoda.txt) | El script versionado se ejecutó manualmente en un clúster remoto de dos nodos. Los seis pods quedaron listos y el despliegue registró 112 s. |
+| [Ejecución de bloqueo](https://github.com/palma06/historial_clinico-svc./actions/runs/46115863204) | La auditoría rechazó la credencial ficticia y GitHub Actions omitió los dos despliegues. |
+
+El trabajo quedó integrado en `develop` a través del [PR #7](https://github.com/palma06/historial_clinico-svc./pull/7). La verificación de SonarQube y el despliegue automatizado en un servicio de Kubernetes administrado siguen pendientes.
 ### Declaración IA
 
 Herramienta: Gemini (Google)
-Ámbitos y casos de uso asistido: 
+Ámbitos y casos de uso asistido:
 - **Soporte de comandos en terminal:** asistencia en resolución de incidencias locales de git.
 - **Formato de documentación:** estructuración visual de tablas comparativas.
 
@@ -135,4 +185,3 @@ Herramienta: Gemini (Google)
 | `hotfix` | main | fix(ui): corregir título de la página principal | `PR revisado y fusionaod a main` |
 | `sync hotfix` | develop | merge branch ´main´ into develop | `merge en local para propagar parche a integracion` |
 | `cierre ep01` | main | release: integrar cambios de develop a main | `PR final con github actions en verde` |
-
