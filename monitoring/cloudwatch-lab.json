@@ -1,0 +1,85 @@
+{
+  "start": "-PT24H",
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [
+            "EFT/HistorialClinico",
+            "CoveragePercent"
+          ]
+        ],
+        "view": "singleValue",
+        "region": "us-east-1",
+        "title": "Cobertura de pruebas (%)",
+        "stat": "Average",
+        "setPeriodToTimeRange": true
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 0,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [
+            "EFT/HistorialClinico",
+            "DeploySeconds"
+          ]
+        ],
+        "view": "singleValue",
+        "region": "us-east-1",
+        "title": "Tiempo de despliegue (segundos)",
+        "stat": "Average",
+        "setPeriodToTimeRange": true
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [
+            "EFT/HistorialClinico",
+            "Available"
+          ]
+        ],
+        "view": "singleValue",
+        "region": "us-east-1",
+        "title": "Disponibilidad del servicio (1 = Activo)",
+        "stat": "Average",
+        "setPeriodToTimeRange": true
+      }
+    },
+    {
+      "type": "metric",
+      "x": 12,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "metrics": [
+          [
+            "EFT/HistorialClinico",
+            "MeshRequests"
+          ]
+        ],
+        "view": "singleValue",
+        "region": "us-east-1",
+        "title": "Solicitudes registradas por Istio",
+        "stat": "Maximum",
+        "setPeriodToTimeRange": true
+      }
+    }
+  ]
+}

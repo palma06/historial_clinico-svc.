@@ -4,9 +4,28 @@
 
 Trabajo individual. La verificación local con Java 21 y Mockito como agente registró 20 pruebas aprobadas (8 de servicio, 9 de controlador, 1 de OpenAPI y 2 de Cucumber), sin omisiones. JaCoCo reportó 100% de las líneas incluidas en la configuración del proyecto. Para compilar localmente se usaron source y target 21 por falta de ct.sym. El POM versionado conserva release 21. Estos resultados corresponden al entorno local.
 
-El PR a develop permite probar Docker, Kind, Istio y Prometheus sin cuentas de terceros. EP2 ejecuta Trivy y añade Snyk si existe un token. La promoción a producción sigue bloqueada sin las credenciales. SonarQube, Snyk, Docker Hub, AWS y las aprobaciones requieren comprobación externa. El trabajo individual impide aprobar el propio PR.
+El PR a develop permite probar Docker, Kind, Istio y Prometheus sin cuentas de terceros. EP2 ejecuta Trivy y añade Snyk si existe un token. La promoción a producción sigue bloqueada sin las credenciales. Snyk pasó en el PR #9. Quedan pendientes SonarQube, Docker Hub, la publicación automática en AWS y las aprobaciones. El trabajo individual impide aprobar el propio PR.
 
 Se utilizó asistencia de IA para revisar los flujos, preparar cambios y verificar resultados.
+
+## AWS Academy · CloudWatch
+
+Se importaron manualmente desde CloudShell cuatro muestras de Prometheus del artefacto `ev3-evidencia-kind` de la [ejecución 48891681489](https://github.com/palma06/historial_clinico-svc./actions/runs/48891681489). Se conservaron los tiempos del 11 de diciembre de 2026 a las 22:48 UTC. El [panel DevOps-Historial-Clinico-EFT](../monitoring/cloudwatch-lab.json) consulta `EFT/HistorialClinico` en us-east-1 sin dimensiones. Seleccionar de 22:45 a 22:55 UTC de esa fecha al revisar fuera de la ventana móvil de 24 horas.
+
+| Indicador | Muestra en Kind | Observación en CloudWatch |
+|---|---:|---|
+| CoveragePercent | 100 % | 100 % de líneas incluidas |
+| DeploySeconds | 72 s | 1,2 min |
+| Available | 1 | Servicio activo en el instante medido |
+| MeshRequests | 1 | Sin valor visible en la primera revisión |
+
+Consulta de solo lectura para contrastar el contador de Istio con el valor de `istio_requests.json`:
+
+```bash
+aws cloudwatch get-metric-statistics --region us-east-1 --namespace EFT/HistorialClinico --metric-name MeshRequests --start-time 2026-12-11T22:45:00Z --end-time 2026-12-11T22:55:00Z --period 300 --statistics Maximum --no-cli-pager
+```
+
+La importación ilustra una ejecución puntual. El flujo automático de producción usa la dimensión `Environment=ep3`, que identifica series distintas.
 
 ## Recorrido para revisión
 
